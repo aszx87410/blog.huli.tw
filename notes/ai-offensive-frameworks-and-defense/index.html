@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html class="has-navbar-fixed-top" lang="zh-tw">
+<head>
+    <meta charset="utf-8">
+<title>AI 自動化攻擊與防禦 - Huli&#39;s blog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+
+
+
+
+
+	    
+	<link rel="canonical" href="https://blog.huli.tw/notes/ai-offensive-frameworks-and-defense/">
+	    
+
+
+
+
+
+    <meta name="description" content="前兩天有讀者分享了一個國外的研究，在網路上找到了一個在台灣花蓮的駭客，用自己弄的自動化 AI 系統攻擊一堆網站。會找到他是因為他的 VPS 沒設定好，所以從外部可以看到 agent 的對話紀錄跟各種資料… 後來比對了各種資訊如 IP 跟 GitHub 帳號等等，最後可以還原出攻擊者是誰，我看這兩天台灣新聞也有報了（關鍵字是 BossAI），但沒寫到台灣警方這邊有沒有後續做些什麼。 而近期另一個新聞">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 自動化攻擊與防禦">
+<meta property="og:url" content="https://blog.huli.tw/notes/ai-offensive-frameworks-and-defense/">
+<meta property="og:site_name" content="Huli&#39;s blog">
+<meta property="og:description" content="前兩天有讀者分享了一個國外的研究，在網路上找到了一個在台灣花蓮的駭客，用自己弄的自動化 AI 系統攻擊一堆網站。會找到他是因為他的 VPS 沒設定好，所以從外部可以看到 agent 的對話紀錄跟各種資料… 後來比對了各種資訊如 IP 跟 GitHub 帳號等等，最後可以還原出攻擊者是誰，我看這兩天台灣新聞也有報了（關鍵字是 BossAI），但沒寫到台灣警方這邊有沒有後續做些什麼。 而近期另一個新聞">
+<meta property="og:locale" content="zh_TW">
+<meta property="article:published_time" content="2026-11-10T12:46:06.000Z">
+<meta property="article:modified_time" content="2026-12-01T11:47:14.136Z">
+<meta property="article:author" content="Huli">
+<meta name="twitter:card" content="summary_large_image">
+
+
+
+
+<link rel="alternate" href="/notes/atom.xml" title="Huli 隨意聊" type="application/atom+xml">
+
+
+
+<link rel="icon" href="/img/lidemy_logo.png">
+
+
+<link rel="stylesheet" href="//fonts.googleapis.com/css?family=Ovo|Source+Code+Pro">
+
+
+<link rel="stylesheet" href="/css/bulma.css?v=2.css">
+
+
+
+<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/lightgallery/1.6.8/css/lightgallery.min.css">
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" />
+
+
+<link rel="stylesheet" href="/css/style.css?v=7.css">
+
+
+
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1393J2EVCZ"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-1393J2EVCZ');
+</script>
+
+
+    
+
+
+<meta name="generator" content="Hexo 6.3.0"></head>
+<body>
+    <script>
+        if (localStorage.getItem('dark-mode')) {
+            if (localStorage.getItem('dark-mode') === 'true') {
+                document.body.classList.add('dark-mode')
+            }
+        } else {
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.body.classList.add('dark-mode')
+            }
+        }
+    </script>
+    
+
+<nav class="navbar is-transparent is-fixed-top navbar-main" role="navigation" aria-label="main navigation">
+    <div class="container">
+        <div class="navbar-brand">
+            <a class="navbar-item navbar-logo" href="/">
+                
+                    
+                    Huli&#39;s blog
+                    
+                
+            </a>
+            <div class="navbar-burger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="navbar-menu navbar-start">
+            
+            <a class="navbar-item "
+               href="/archives">文章列表</a>
+            
+            <a class="navbar-item "
+               href="/notes">隨意聊</a>
+            
+            <a class="navbar-item "
+               href="/categories">分類</a>
+            
+            <a class="navbar-item "
+               href="/about">關於我</a>
+            
+        </div>
+        
+        <div class="navbar-menu navbar-end">
+            
+            
+            
+            <a class="navbar-item" target="_blank" title="Facebook" href="https://www.facebook.com/huli.blog">
+                
+                <i class="fab fa-facebook"></i>
+                
+            </a>
+               
+            <a class="navbar-item" target="_blank" title="RSS" href="/atom-ch.xml">
+                
+                <i class="fas fa-rss"></i>
+                
+            </a>
+               
+            
+            <a class="navbar-item btn-dark-mode" title="dark-mode" href="#">
+                <div>
+                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="15" height="15" viewBox="0 0 256 256" xml:space="preserve">
+                    <defs>
+                    </defs>
+                    <g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: none; fill-rule: nonzero; opacity: 1;" transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)" >
+                        <path d="M 87.823 60.7 c -0.463 -0.423 -1.142 -0.506 -1.695 -0.214 c -15.834 8.398 -35.266 2.812 -44.232 -12.718 c -8.966 -15.53 -4.09 -35.149 11.101 -44.665 c 0.531 -0.332 0.796 -0.963 0.661 -1.574 c -0.134 -0.612 -0.638 -1.074 -1.259 -1.153 c -9.843 -1.265 -19.59 0.692 -28.193 5.66 C 13.8 12.041 6.356 21.743 3.246 33.35 S 1.732 57.08 7.741 67.487 c 6.008 10.407 15.709 17.851 27.316 20.961 C 38.933 89.486 42.866 90 46.774 90 c 7.795 0 15.489 -2.044 22.42 -6.046 c 8.601 -4.966 15.171 -12.43 18.997 -21.586 C 88.433 61.79 88.285 61.123 87.823 60.7 z" style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: #ffa716; fill-rule: nonzero; opacity: 1;" transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round" />
+                    </g>
+                    </svg>
+                </div>
+            </a>
+            
+            
+
+        </div>
+    </div>
+</nav>
+
+    <section class="section notes-page">
+    <div class="container">
+        
+        
+        <article class="note-card note-detail">
+            <header class="note-card-header">
+                <a class="note-date" href="/notes/ai-offensive-frameworks-and-defense/">
+                    <time datetime="2026-11-10T12:46:06.000Z">2026年11月10日</time>
+                </a>
+                <h1 class="note-title title is-3">AI 自動化攻擊與防禦</h1>
+            </header>
+            <div class="note-content content">
+                <p>前兩天有讀者分享了一個國外的研究，在網路上找到了一個在台灣花蓮的駭客，用自己弄的自動化 AI 系統攻擊一堆網站。會找到他是因為他的 VPS 沒設定好，所以從外部可以看到 agent 的對話紀錄跟各種資料…</p>
+<p>後來比對了各種資訊如 IP 跟 GitHub 帳號等等，最後可以還原出攻擊者是誰，我看這兩天台灣新聞也有報了（關鍵字是 <a target="_blank" rel="noopener" href="https://www.acronis.com/en/tru/posts/bossai-inside-the-ai-attack-mesh-that-targeted-taiwans-emergency-services/">BossAI</a>），但沒寫到台灣警方這邊有沒有後續做些什麼。</p>
+<p>而近期另一個新聞則是高雄有個自學 AI 去攻擊的人被抓了，韓國也發生過類似事件，抓到一個用 ARTEX 入侵一堆網站的人。</p>
+<p>這些事件我們可以分兩個角度看，一個是「全自動化攻擊的成熟度變高」，另一個是「入侵的門檻降低」。</p>
+<p>例如說 BossAI 背後的操作者是有技術背景的，本來就有接案幫別人架站，他整套攻擊框架結合了一堆東西，如 Hermes、Cursor、Grok 等等，模型也接了很多個。而新聞報的高雄那個看起來沒有技術背景，就跟 AI 聊一聊也寫出一個攻擊系統（新聞沒看到太多細節，說不定也有可能就是同一個人 🤔）。</p>
+<p>我想表達的是，由於 agent 的進化，做許多事情（包含入侵網站）的門檻都變得很低了。</p>
+<p>再來下一個問題就是，那這樣全自動化的攻擊系統，成熟度怎麼樣，效果如何。之前才寫過我實際抓了 ARTEX 下來玩的心得，我自己的心得是：「效果非常好」。</p>
+<p>它能根據新的線索調整方向，而不是像傳統工具一樣把既定檢查跑完就結束。</p>
+<p>我覺得這塊的成熟度已經越來越接近 coding agent 了，現在我們寫功能也是跟 agent 講，agent 就寫完了，自動滲透也是如此，你講一句話他就幫你自己攻擊自己寫報告。這並不是說自動滲透比那些高手做的厲害，他當然還是會有所疏忽，還是有些細節你要自己觀察才能找到。</p>
+<p>但重點是，它快、它便宜，而且可以自動化。之前有跟一些做黑箱測試的朋友聊過，有些人覺得黑箱的某些部分很枯燥，流程固定但為了 coverage 又不能不做，像這些事情就很適合交給 AI，可以幫我們省下不少時間。</p>
+<p>有點扯遠了，總之我自己體驗過 ARTEX 之後，認為自動滲透測試的成熟度比我想像中高很多，應該很多基本的洞都可以打出來，要串的也可以串，整條串起來都行。</p>
+<p>舉例來說，在一次測試中，agent 從應用程式的權限控管問題一路串到叢集提權。評估這類風險時，要把應用程式、執行環境和基礎設施一起看。</p>
+<p>從這角度看，有這麼多系統被入侵我一點都不意外。在 AI 出來之前，很多系統的資安本來就一塌糊塗，都陳年老系統了一堆洞，要嘛本身程式碼有問題，要嘛用的第三方套件早就有已知漏洞。</p>
+<p>真的想保護自己家的服務的話，花錢找可信任的資安公司做滲透測試大概是最好的方法。傳統的弱點掃描或是源碼掃描，我自己覺得在 AI 時代都該進化了，傳統的工具都是丟固定 payload，源碼掃描大多也是固定 pattern，而 AI 會思考又懂 context，才是最強大的武器。把兩個結合在一起可以發揮更強大的作用，那種自動化滲透測試框架就有這種感覺，現在也不少公司結合 AI 做 source code audit。</p>
+<p>沒錢又想做基本功的話，我自己覺得先請 AI 審查自家的原始碼、找出需要修補的資安問題，就已經可以找出不少問題。</p>
+<p>我覺得程式碼審查的成本低，效益很好。至於滲透測試的公司，品質也是參差不齊，有些可能拿工具做弱點掃描就包裝成滲透測試在賣了，所以前面才特別寫「可信任的資安公司」。這邊沒有要推銷、業配或是幫忙背書，不會寫名單，可以自行詢問親朋好友。</p>
+<p>寫這麼多，我是不是應該直接寫部落格文章就好。其實我原本就想寫，標題都想好了，叫做「AI 是新時代的 baseline」或是「AI 就是現代的 Google」，意思是以前有人找我們求助問問題，我們會希望對方先做過「功課」，如問 Google，而此時此刻的「功課」就是問 AI，沒有跟 AI 討論過之前，基本功都沒做好。</p>
+
+            </div>
+            <footer class="note-actions">
+                <button class="note-share-button" type="button" data-share-title="AI 自動化攻擊與防禦" data-share-url="https://blog.huli.tw/notes/ai-offensive-frameworks-and-defense/">分享</button>
+                <a href="/notes/">所有隨意聊</a>
+            </footer>
+        </article>
+        
+        <section class="note-comments comments">
+            <h2 class="title is-4">評論</h2>
+            <script src="https://utteranc.es/client.js"
+        repo="aszx87410/huli-blog"
+        issue-term="title"
+        theme="github-light"
+        crossorigin="anonymous"
+        async>
+</script>
+        </section>
+        
+    </div>
+</section>
+
+    <footer class="footer">
+    <div class="container">
+        <div class="columns content">
+            <div class="column is-narrow has-text-centered">
+                &copy; 2026 Huli&nbsp;
+                Powered by <a href="http://hexo.io/" target="_blank">Hexo</a> & <a
+                        target="_blank" rel="noopener" href="http://github.com/ppoffice/hexo-theme-minos">Minos</a>
+            </div>
+            <div class="column is-hidden-mobile"></div>
+
+            
+            <div class="column is-narrow">
+                <div class="columns is-mobile is-multiline is-centered">
+                
+                    
+                <a class="column is-narrow" title="GitHub" target="_blank" rel="noopener" href="https://github.com/ppoffice/hexo-theme-minos">
+                    
+                    GitHub
+                    
+                </a>
+                
+                </div>
+            </div>
+            
+            
+        </div>
+    </div>
+</footer>
+
+    <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.6.3/jquery.min.js"></script>
+
+
+
+    
+    
+    
+    
+    
+    
+<script src="//cdnjs.cloudflare.com/ajax/libs/lightgallery/1.6.8/js/lightgallery-all.min.js"></script>
+<script>
+    (function ($) {
+        $(document).ready(function () {
+            if (typeof($.fn.lightGallery) === 'function') {
+                $('.article.gallery').lightGallery({ selector: '.gallery-item' });
+            }
+        });
+    })(jQuery);
+</script>
+
+    
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.0/clipboard.min.js"></script>
+    <style>
+        .hljs {
+            position: relative;
+        }
+
+        .hljs .clipboard-btn {
+            float: right;
+            color: #9a9a9a;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .hljs .clipboard-btn:hover {
+          color: #8a8a8a;
+        }
+
+        .hljs > .clipboard-btn {
+            display: none;
+            position: absolute;
+            right: 4px;
+            top: 4px;
+        }
+
+        .hljs:hover > .clipboard-btn {
+            display: inline;
+        }
+
+        .hljs > figcaption > .clipboard-btn {
+            margin-right: 4px;
+        }
+    </style>
+    <script>
+      $(document).ready(function () {
+        $('figure.hljs').each(function(i, figure) {
+          var codeId = 'code-' + i;
+          var code = figure.querySelector('.code');
+          var copyButton = $('<button>Copy <i class="far fa-clipboard"></i></button>');
+          code.id = codeId;
+          copyButton.addClass('clipboard-btn');
+          copyButton.attr('data-clipboard-target-id', codeId);
+
+          var figcaption = figure.querySelector('figcaption');
+
+          if (figcaption) {
+            figcaption.append(copyButton[0]);
+          } else {
+            figure.prepend(copyButton[0]);
+          }
+        })
+
+        var clipboard = new ClipboardJS('.clipboard-btn', {
+          target: function(trigger) {
+            return document.getElementById(trigger.getAttribute('data-clipboard-target-id'));
+          }
+        });
+        clipboard.on('success', function(e) {
+          e.clearSelection();
+        })
+      })
+    </script>
+
+    
+    
+
+    
+
+
+
+<script src="/js/script.js?v=4.js"></script>
+
+
+
+    
+</body>
+</html>
